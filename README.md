@@ -1,6 +1,6 @@
 # StickShift
 
-Swap the D-pad and left analog stick on the Retroid Pocket Duo.
+Swap the D-pad and left analog stick on the Retroid Pocket Duo through software, so the D-pad becomes the left analog stick, and the left-analog stick becomes the D-pad (functionally).
 
 ![StickShift main screen](docs/screenshots/main.png)
 
