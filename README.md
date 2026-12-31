@@ -9,6 +9,7 @@ Swap the D-pad and left analog stick on the Retroid Pocket Duo.
 - The D-pad drives the left stick, and the left stick works as the D-pad.
 - Choose a button to act as L3 while swapped (L1, L2, R1, R2, R3, Start, A, B, X or Y).
 - Adjustable stick strength (20 to 100%), applied instantly.
+- Shortcut keys (hard coded) to toggle the swapping on/off and also turning on/off the entire StickShift service (requires you to press and hold, then release)
 - On-screen messages when you turn things on or off.
 - Copy diagnostics to the clipboard for bug reports.
 
