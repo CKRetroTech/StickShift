@@ -1,0 +1,53 @@
+# StickShift
+
+Swap the D-pad and left analog stick on the Retroid Pocket Duo.
+
+![StickShift main screen](docs/screenshots/main.png)
+
+## Features
+
+- The D-pad drives the left stick, and the left stick works as the D-pad.
+- Choose a button to act as L3 while swapped (L1, L2, R1, R2, R3, Start, A, B, X or Y).
+- Adjustable stick strength (20 to 100%), applied instantly.
+- On-screen messages when you turn things on or off.
+- Copy diagnostics to the clipboard for bug reports.
+
+## Shortcuts
+
+| Hold | Action |
+|---|---|
+| Select + L3 for 1 s, then release | Turn StickShift on or off |
+| Select + R3 for 1 s | Turn the swap on or off |
+
+## Install
+
+1. Download the APK from [Releases](../../releases) and install it.
+2. Close any other remapper.
+3. Open StickShift and tap **Start**. Do this again after each reboot.
+
+When updating, restart the device so the old background process is replaced.
+
+## Before you install
+
+- StickShift uses Retroid's built-in root service (`PServerBinder`) and **runs its remapper as root**. Use it at your own risk.
+- Made for the Retroid Pocket Duo. Other devices are untested.
+- Vibration is not forwarded. An emulator may need you to select the controller again.
+
+## Known issues
+
+- Using L2 as L3 is not yet confirmed: in an earlier test, L2 still registered as L2.
+
+## Build
+
+Run `./build.sh`. The required tools and settings are listed at the top of the script.
+
+## Credits to
+
+- [Retroid Control Swap](https://github.com/roblome/Retroid-Control-Swap) by roblome, the starting point for this app.
+- [ClusterTune](https://github.com/AurelioB/ClusterTune) and [better-dual-screen-assistant](https://github.com/stormpanda/better-dual-screen-assistant), for showing how to reach Retroid's root service.
+
+StickShift is not affiliated with Retroid.
+
+## License
+
+[MIT](LICENSE)
