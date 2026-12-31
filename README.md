@@ -19,6 +19,11 @@ Swap the D-pad and left analog stick on the Retroid Pocket Duo.
 | Select + L3 for 1 s, then release | Turn StickShift on or off |
 | Select + R3 for 1 s | Turn the swap on or off |
 
+## Games Tested
+
+- Mech Arena (Native Android)
+- Unofficial port of Into The Dead 2 using [nx2android](https://github.com/shirai91/nx2android)
+
 ## Install
 
 1. Download the APK from [Releases](../../releases) and install it.
