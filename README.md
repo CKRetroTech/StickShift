@@ -29,13 +29,10 @@ When updating, restart the device so the old background process is replaced.
 
 ## Before you install
 
-- StickShift uses Retroid's built-in root service (`PServerBinder`) and **runs its remapper as root**. Use it at your own risk.
+- StickShift uses Retroid's built-in root service (`PServerBinder`) to remap the controller. No separate rooting is needed. It's provided as is, without warranty.
 - Made for the Retroid Pocket Duo. Other devices are untested.
-- Vibration is not forwarded. An emulator may need you to select the controller again.
-
-## Known issues
-
-- Using L2 as L3 is not yet confirmed: in an earlier test, L2 still registered as L2.
+- Games won't vibrate while StickShift is on.
+- If an emulator stops responding after turning StickShift on or off, select the controller again in its settings.
 
 ## Build
 
