@@ -46,7 +46,7 @@ To add the tile, open Quick Settings, tap **Edit** and drag **D-pad swap** into 
 2. Close any other remapper.
 3. Open StickShift and tap **Start**. Do this again after each reboot.
 
-When updating, restart the device so the old background process is replaced.
+When updating, it is recommended to restart the device so the old background process is replaced.
 
 ## Before you install
 
