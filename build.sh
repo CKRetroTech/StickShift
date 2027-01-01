@@ -7,10 +7,13 @@ set -e
 : "${KEYSTORE:?set KEYSTORE to your signing keystore}"
 : "${KEY_PASS:?set KEY_PASS to its password}"
 : "${ZIG:=zig}"
-rm -rf build && mkdir -p build/classes build/apk/lib/arm64-v8a
+rm -rf build && mkdir -p build/classes build/gen build/stubs build/apk/lib/arm64-v8a
 gcc -Wall -o build/test src/test.c && build/test
 $ZIG cc -target aarch64-linux-musl -static -O2 -s -Wall -Wextra -o build/apk/lib/arm64-v8a/libstickshift.so src/stickshift.c
-javac -encoding utf-8 -source 8 -target 8 -Xlint:-options -bootclasspath "$ANDROID_JAR" -d build/classes java/app/stickshift/*.java
+# stubs: Quick Settings classes newer than API 23, compiled against but not packaged
+javac -source 8 -target 8 -Xlint:-options -bootclasspath "$ANDROID_JAR" -d build/stubs stubs/android/service/quicksettings/*.java
+aapt package -f -m -J build/gen -M AndroidManifest.xml -S res -I "$ANDROID_JAR"
+javac -encoding utf-8 -source 8 -target 8 -Xlint:-options -bootclasspath "$ANDROID_JAR" -classpath build/stubs -d build/classes java/app/stickshift/*.java build/gen/app/stickshift/R.java
 dalvik-exchange --dex --output=build/apk/classes.dex build/classes
 aapt package -f -M AndroidManifest.xml -S res -I "$ANDROID_JAR" --min-sdk-version 28 --target-sdk-version 33 -F build/unaligned.apk
 (cd build/apk && zip -q ../unaligned.apk classes.dex lib/arm64-v8a/libstickshift.so)

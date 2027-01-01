@@ -19,8 +19,10 @@
 #define HAS(a, b) ((a[(b) / LBITS] >> ((b) % LBITS)) & 1)
 
 static volatile sig_atomic_t quit, request; /* request: 1 = turn on, -1 = turn off */
+static volatile sig_atomic_t toggle;       /* notification button: swap on/off */
 static void on_signal(int sig) {
-    if (sig == SIGUSR1) request = 1;
+    if (sig == SIGALRM) toggle = 1;
+    else if (sig == SIGUSR1) request = 1;
     else if (sig == SIGUSR2) request = -1;
     else quit = 1;
 }
@@ -117,13 +119,13 @@ static void emit(void *ctx, int type, int code, int value) {
 #define STRENGTH_FILE "/data/local/tmp/stickshift.strength"
 
 /* Ask the app to show a toast. */
-static void notify(const char *msg) {
+static void notify(const char *state, const char *msg) {
     if (fork() == 0) {
         signal(SIGCHLD, SIG_DFL);
         int null = open("/dev/null", O_RDWR);
         dup2(null, 0); dup2(null, 1); dup2(null, 2);
         execl("/system/bin/cmd", "cmd", "activity", "broadcast", "--user", "0",
-              "--receiver-foreground", "-n", "app.stickshift/.Events", "--es", "msg", msg, (char *)NULL);
+              "--receiver-foreground", "-n", "app.stickshift/.Events", "--es", "state", state, "--es", "msg", msg, (char *)NULL);
         _exit(127);
     }
 }
@@ -202,6 +204,7 @@ int main(int argc, char **argv) {
     setvbuf(stdout, NULL, _IOLBF, 0);
     signal(SIGTERM, on_signal); signal(SIGINT, on_signal); signal(SIGHUP, SIG_IGN);
     signal(SIGUSR1, on_signal); signal(SIGUSR2, on_signal); signal(SIGCHLD, SIG_IGN);
+    signal(SIGALRM, on_signal);
 
     int in = find_pad(want, 0), out = -1;
     if (in < 0) { printf("no gamepad found\n"); return 2; }
@@ -219,8 +222,11 @@ int main(int argc, char **argv) {
         }
         if (request) { pending = request; request = 0; }
         if (pending && all_released(in)) {
-            if (pending > 0 && out < 0) notify(activate(in, &out, &s) ? "StickShift could not start" : "StickShift on: DPad & Left Stick are swapped");
-            else if (pending < 0 && out >= 0) { deactivate(in, &out); notify("StickShift off"); }
+            if (pending > 0 && out < 0) {
+                if (activate(in, &out, &s)) notify("off", "StickShift could not start");
+                else notify("swapped", "StickShift on: DPad & Left Stick are swapped");
+            }
+            else if (pending < 0 && out >= 0) { deactivate(in, &out); notify("off", "StickShift off"); }
             pending = 0;
         }
         struct pollfd p = { .fd = in, .events = POLLIN };
@@ -231,7 +237,7 @@ int main(int argc, char **argv) {
             if (read(in, &e, sizeof e) != sizeof e) {
                 if (errno == EINTR) continue;
                 printf("controller lost: %s\n", strerror(errno));
-                if (out >= 0) { deactivate(-1, &out); notify("StickShift off: controller lost"); }
+                if (out >= 0) { deactivate(-1, &out); notify("off", "StickShift off: controller lost"); }
                 close(in); in = -1;
                 select = l3 = r3 = pending = 0;
                 continue;
@@ -255,10 +261,18 @@ int main(int argc, char **argv) {
         if (!(select && r3) || out < 0) swap_at = 0;
         else if (!swap_at) swap_at = t + 1000;
         else if (swap_at > 0 && t >= swap_at) {
-            s.on = !s.on; swap_at = -1;
-            sync_out(&s, &out);
-            printf("state %s\n", s.on ? "swapped" : "normal");
-            notify(s.on ? "DPad & Left Stick are swapped (ON)" : "DPad & Left Stick functionality are restored (OFF)");
+            swap_at = -1;
+            toggle = 1;
+        }
+        if (toggle) {
+            toggle = 0;
+            if (out >= 0) {
+                s.on = !s.on;
+                sync_out(&s, &out);
+                printf("state %s\n", s.on ? "swapped" : "normal");
+                notify(s.on ? "swapped" : "normal",
+                       s.on ? "DPad & Left Stick are swapped (ON)" : "DPad & Left Stick functionality are restored (OFF)");
+            }
         }
         if (t >= check_at) { /* strength slider applies live */
             check_at = t + 300;
@@ -276,7 +290,7 @@ int main(int argc, char **argv) {
             }
         }
     }
-    if (out >= 0) { deactivate(in, &out); notify("StickShift off"); }
+    if (out >= 0) { deactivate(in, &out); notify("off", "StickShift off"); }
     printf("quit\n");
     return 0;
 }

@@ -8,6 +8,7 @@ import android.content.ClipboardManager;
 import android.app.Dialog;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
 import android.view.Window;
@@ -49,6 +50,7 @@ public class Main extends Activity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private TextView l3Choice, state, hint, primary, strengthValue, readout, details, detailsToggle;
     private View dot;
+    private String shown = "";
     private boolean running, active, busy, visible;
     private String error;
     private int strength;
@@ -62,7 +64,7 @@ public class Main extends Activity {
     };
 
     /** Runs a command as root. With wait=true returns its output. */
-    private static String root(String cmd, boolean wait) throws Exception {
+    static String root(String cmd, boolean wait) throws Exception {
         IBinder b = (IBinder) Class.forName("android.os.ServiceManager")
                 .getMethod("getService", String.class).invoke(null, "PServerBinder");
         if (b == null) throw new Exception("Retroid's root service was not found on this firmware.");
@@ -85,7 +87,8 @@ public class Main extends Activity {
         root("echo " + strength + " > " + STRENGTH, true);
         root("echo " + L3_CODES[l3Index()] + " > " + L3, true);
         /* the listener from this version logs "state" lines: just wake it */
-        if (root("pidof stickshift >/dev/null && grep -q '^state ' " + LOG + " && echo yes", true).equals("yes")) {
+        if (root("pidof stickshift >/dev/null && cmp -s '" + getApplicationInfo().nativeLibraryDir + "/libstickshift.so' " + BIN
+                + " && echo yes", true).equals("yes")) {
             root("kill -USR1 $(pidof stickshift)", true);
             Thread.sleep(1500);
             return;
@@ -137,6 +140,8 @@ public class Main extends Activity {
         if (action != null) busy = false;
         else if (busy) return;
         running = up;
+        String shade = up && last.startsWith("state ") ? last.substring(6) : "off";
+        if (!shade.equals(shown)) { shown = shade; Events.update(this, shade); }
         active = up && (last.equals("state swapped") || last.equals("state normal"));
         if (failure != null) error = failure;
         else if ("start".equals(action) && !(up && last.startsWith("state ") && !last.equals("state off"))) error = "The swapper did not stay running. Check diagnostics.";
@@ -277,6 +282,7 @@ public class Main extends Activity {
         text(keys, "Shortcuts", 15, TEXT, true);
         shortcut(keys, "Select + L3", "Hold 1 s, release: on/off");
         shortcut(keys, "Select + R3", "Hold 1 s: swap on/off");
+        notificationSwitch(first.getChildAt(first.getChildCount() - 1));
         pair(first, wide);
         LinearLayout second = row(page, wide);
         LinearLayout remap = card(second);
@@ -351,6 +357,37 @@ public class Main extends Activity {
                 detailsToggle.setText(open ? "Hide diagnostics" : "Show diagnostics");
             }
         });
+    }
+
+    /* last row of the Shortcuts card: the "Swap is ON/OFF" notification in the shade */
+    private void notificationSwitch(View card) {
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(0, dp(10), 0, 0);
+        final TextView chip = text(row, "", 13, TEXT, true);
+        chip.setPadding(dp(10), dp(5), dp(10), dp(5));
+        chip.setFocusable(true);
+        chip.setClickable(true);
+        chip.setBackground(button(LINE));
+        final TextView what = text(row, "", 13, MUTED, false);
+        what.setPadding(dp(12), 0, 0, 0);
+        final SharedPreferences prefs = getSharedPreferences(Events.PREFS, MODE_PRIVATE);
+        final Runnable label = new Runnable() {
+            public void run() {
+                boolean on = prefs.getBoolean(Events.SHADE, true);
+                chip.setText(on ? "Notification: On" : "Notification: Off");
+                what.setText(on ? "Tap to hide" : "Tap to show");
+            }
+        };
+        label.run();
+        chip.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                prefs.edit().putBoolean(Events.SHADE, !prefs.getBoolean(Events.SHADE, true)).apply();
+                label.run();
+                Events.update(Main.this, shown); /* apply straight away */
+            }
+        });
+        ((LinearLayout) card).addView(row);
     }
 
     private LinearLayout row(LinearLayout parent, boolean wide) {

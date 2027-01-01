@@ -12,6 +12,9 @@ Swap the D-pad and left analog stick on the Retroid Pocket Duo through software,
 - Shortcut keys (hard coded) to toggle the swapping on/off and also turning on/off the entire StickShift service (requires you to press and hold, then release)
 - On-screen messages when you turn things on or off.
 - Copy diagnostics to the clipboard for bug reports.
+- Swap notification: tells whether the swap is on, and turns it on or off from the notification shade.
+- Quick Settings tile: a **D-pad swap** tile that shows the current state and toggles the swap. It can also turn StickShift on, or opens the app if it isn't running.
+- Notification switch: show or hide the swap notification from the Shortcuts panel in the app.
 
 ## Shortcuts
 
@@ -19,6 +22,18 @@ Swap the D-pad and left analog stick on the Retroid Pocket Duo through software,
 |---|---|
 | Select + L3 for 1 s, then release | Turn StickShift on or off |
 | Select + R3 for 1 s | Turn the swap on or off |
+
+## Notification and Quick Settings
+
+![StickShift notification shade](docs/screenshots/notification-shade.png)
+
+*StickShift Notification Shade*
+
+![StickShift Quick Settings tile](docs/screenshots/quick-settings-tile.png)
+
+*StickShift Quick Settings Tile*
+
+To add the tile, open Quick Settings, tap **Edit** and drag **D-pad swap** into your tiles.
 
 ## Games Tested
 
